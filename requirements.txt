@@ -1,0 +1,7 @@
+pandas>=2.2
+rapidfuzz>=3.9
+matplotlib>=3.8
+pytest>=8.0
+# optional
+mcp>=2.0        # MCP server
+anthropic>=0.40 # adverse media summaries
