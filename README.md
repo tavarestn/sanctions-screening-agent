@@ -1,5 +1,6 @@
 # Sanctions Screening Agent
 
+[![PyPI](https://img.shields.io/pypi/v/sanctions-screening-agent)](https://pypi.org/project/sanctions-screening-agent/)
 ![tests](https://github.com/tavarestn/sanctions-screening-agent/actions/workflows/ci.yml/badge.svg)
 ![python](https://img.shields.io/badge/python-3.12-blue)
 ![mcp](https://img.shields.io/badge/MCP-server-purple)
