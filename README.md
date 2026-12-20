@@ -98,6 +98,14 @@ Add `"args": ["--watchlist", "/path/to/your_list.csv"]` to screen against your o
 The tool returns scored candidates with reasons. It never concludes that a customer is a true match:
 that remains an analyst decision.
 
+### Try it on Glama
+
+The server is listed on [Glama](https://glama.ai/mcp/servers/tavarestn/sanctions-screening-agent), where you can
+browse its tools, check its quality score and test it online with the [MCP Inspector](https://glama.ai/mcp/inspector)
+before installing.
+
+[![tavarestn/sanctions-screening-agent MCP server](https://glama.ai/mcp/servers/tavarestn/sanctions-screening-agent/badges/card.svg)](https://glama.ai/mcp/servers/tavarestn/sanctions-screening-agent)
+
 ## How it works
 
 ```mermaid
