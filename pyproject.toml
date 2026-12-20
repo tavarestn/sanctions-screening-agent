@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sanctions-screening-agent"
+version = "0.1.0"
+description = "Explainable fuzzy sanctions screening (persons and entities) with an MCP server for AI assistants."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [{ name = "Antonio Tavares" }]
+keywords = ["sanctions", "screening", "aml", "kyc", "compliance", "fuzzy-matching", "mcp", "opensanctions"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Intended Audience :: Financial and Insurance Industry",
+  "Topic :: Office/Business :: Financial",
+]
+dependencies = ["pandas>=2.2", "rapidfuzz>=3.9", "matplotlib>=3.8"]
+
+[project.optional-dependencies]
+mcp = ["mcp>=2.0"]
+media = ["anthropic>=0.40"]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+screening = "screening.cli:main"
+screening-mcp = "screening.mcp_server:main"
+
+[project.urls]
+Homepage = "https://github.com/tavarestn/sanctions-screening-agent"
+Issues = "https://github.com/tavarestn/sanctions-screening-agent/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+screening = ["data/*.csv"]

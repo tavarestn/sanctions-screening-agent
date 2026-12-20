@@ -13,6 +13,7 @@ import os
 from mcp.server.mcpserver import MCPServer
 
 from .matcher import Watchlist, screen
+from .paths import sample_watchlist
 
 server = MCPServer("sanctions-screening")
 _WATCHLIST: Watchlist | None = None
@@ -21,7 +22,7 @@ _WATCHLIST: Watchlist | None = None
 def _wl() -> Watchlist:
     global _WATCHLIST
     if _WATCHLIST is None:
-        _WATCHLIST = Watchlist.from_csv(os.getenv("WATCHLIST_PATH", "data/sample_watchlist.csv"))
+        _WATCHLIST = Watchlist.from_csv(os.getenv("WATCHLIST_PATH") or str(sample_watchlist()))
     return _WATCHLIST
 
 
@@ -37,10 +38,14 @@ def screen_name(name: str, kind: str = "any", birth_year: str | None = None,
                                         country=country, threshold=threshold)]
 
 
-if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
+def main() -> None:
+    ap = argparse.ArgumentParser(prog="screening-mcp")
     ap.add_argument("--watchlist", default=None)
     a = ap.parse_args()
     if a.watchlist:
         os.environ["WATCHLIST_PATH"] = a.watchlist
     server.run()
+
+
+if __name__ == "__main__":
+    main()

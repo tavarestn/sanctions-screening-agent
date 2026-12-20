@@ -48,15 +48,26 @@ should drive a rule change, for example a secondary pass on first-plus-last name
 
 ## Quick start
 
+Install from GitHub (no clone needed):
+
+```bash
+pip install "sanctions-screening-agent[mcp] @ git+https://github.com/tavarestn/sanctions-screening-agent"
+screening screen "Mr Mohamed KARIMOV" --kind person
+screening evaluate --out ./docs
+screening download                      # optional: real OpenSanctions list (CC BY-NC 4.0)
+screening --watchlist data/opensanctions/targets.simple.csv screen "Some Name"
+```
+
+The synthetic sample watchlist ships inside the package, so the commands work right after install.
+Once the package is on PyPI, `pip install "sanctions-screening-agent[mcp]"` is enough.
+
+Or work from a clone:
+
 ```bash
 git clone https://github.com/tavarestn/sanctions-screening-agent.git
 cd sanctions-screening-agent
-pip install -r requirements.txt
-cd src
-python -m screening.cli screen "Mr Mohamed KARIMOV" --kind person
-python -m screening.cli evaluate
-python -m screening.cli download        # optional: real OpenSanctions list (CC BY-NC 4.0)
-python -m screening.cli --watchlist ../data/opensanctions/targets.simple.csv screen "Some Name"
+pip install -e ".[mcp,dev]"
+pytest -q
 ```
 
 Example output:
@@ -70,17 +81,19 @@ Example output:
 
 ### Use it from an AI assistant (MCP)
 
+After installing, add this to your MCP client (Claude Desktop, Claude Code and others):
+
 ```json
 {
   "mcpServers": {
     "sanctions-screening": {
-      "command": "python",
-      "args": ["-m", "screening.mcp_server", "--watchlist", "data/sample_watchlist.csv"],
-      "cwd": "/path/to/sanctions-screening-agent/src"
+      "command": "screening-mcp"
     }
   }
 }
 ```
+
+Add `"args": ["--watchlist", "/path/to/your_list.csv"]` to screen against your own list.
 
 The tool returns scored candidates with reasons. It never concludes that a customer is a true match:
 that remains an analyst decision.

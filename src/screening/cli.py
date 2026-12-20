@@ -10,15 +10,19 @@ import argparse
 import urllib.request
 from pathlib import Path
 
+from .paths import sample_watchlist
+
 OPENSANCTIONS_URL = "https://data.opensanctions.org/datasets/latest/sanctions/targets.simple.csv"
-ROOT = Path(__file__).resolve().parents[2]
+_REPO = Path(__file__).resolve().parents[2]
+# In a git checkout, write next to the repo; once installed with pip, write to the current folder.
+ROOT = _REPO if (_REPO / "pyproject.toml").exists() else Path.cwd()
 
 
 def main(argv=None):
     from .matcher import Watchlist, screen
 
     p = argparse.ArgumentParser(prog="screening")
-    p.add_argument("--watchlist", default=str(ROOT / "data" / "sample_watchlist.csv"))
+    p.add_argument("--watchlist", default=str(sample_watchlist()))
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("screen"); s.add_argument("name"); s.add_argument("--kind", default="any")
     s.add_argument("--birth-year"); s.add_argument("--country"); s.add_argument("--threshold", type=float, default=85)
