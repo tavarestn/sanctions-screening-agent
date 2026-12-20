@@ -48,10 +48,10 @@ should drive a rule change, for example a secondary pass on first-plus-last name
 
 ## Quick start
 
-Install from GitHub (no clone needed):
+Install from [PyPI](https://pypi.org/project/sanctions-screening-agent/):
 
 ```bash
-pip install "sanctions-screening-agent[mcp] @ git+https://github.com/tavarestn/sanctions-screening-agent"
+pip install "sanctions-screening-agent[mcp]"
 screening screen "Mr Mohamed KARIMOV" --kind person
 screening evaluate --out ./docs
 screening download                      # optional: real OpenSanctions list (CC BY-NC 4.0)
@@ -59,7 +59,6 @@ screening --watchlist data/opensanctions/targets.simple.csv screen "Some Name"
 ```
 
 The synthetic sample watchlist ships inside the package, so the commands work right after install.
-Once the package is on PyPI, `pip install "sanctions-screening-agent[mcp]"` is enough.
 
 Or work from a clone:
 
@@ -104,7 +103,7 @@ The server is listed on [Glama](https://glama.ai/mcp/servers/tavarestn/sanctions
 browse its tools, check its quality score and test it online with the [MCP Inspector](https://glama.ai/mcp/inspector)
 before installing.
 
-[![tavarestn/sanctions-screening-agent MCP server](https://glama.ai/mcp/servers/tavarestn/sanctions-screening-agent/badges/card.svg)](https://glama.ai/mcp/servers/tavarestn/sanctions-screening-agent)
+[![PyPI](https://img.shields.io/pypi/v/sanctions-screening-agent)](https://pypi.org/project/sanctions-screening-agent/) [![tavarestn/sanctions-screening-agent MCP server](https://glama.ai/mcp/servers/tavarestn/sanctions-screening-agent/badges/card.svg)](https://glama.ai/mcp/servers/tavarestn/sanctions-screening-agent)
 
 ## How it works
 
