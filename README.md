@@ -5,6 +5,7 @@
 ![python](https://img.shields.io/badge/python-3.12-blue)
 ![mcp](https://img.shields.io/badge/MCP-server-purple)
 ![data](https://img.shields.io/badge/data-OpenSanctions-lightgrey)
+![license](https://img.shields.io/badge/license-MIT-green)
 
 **Explainable name screening against sanctions lists, measured like a model, and exposed as an MCP tool
 so an AI assistant can screen names on request.**
