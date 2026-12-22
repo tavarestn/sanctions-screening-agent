@@ -18,6 +18,8 @@ so an AI assistant can screen names on request.**
 | **Result** | On the real OFAC SDN list (17,736 entities): **98% precision and 90% recall at threshold 85**, 23 ms per query. |
 | **Try it** | **[Live demo in your browser](https://tavarestn.github.io/sanctions-screening-agent/)** (no install) · `pip install sanctions-screening-agent` |
 
+[![Live demo](docs/demo.gif)](https://tavarestn.github.io/sanctions-screening-agent/)
+
 Screening is where compliance meets messy data: accents, transliterations (Mohammed, Muhammad, Mohamed),
 legal suffixes, surname-first formats and typos. A threshold that is too strict misses real targets; one
 that is too loose buries analysts in false positives. This project makes that trade-off visible.
