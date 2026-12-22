@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sanctions Screening Agent · live demo</title>
+<meta name="description" content="Explainable fuzzy sanctions screening, running the real Python package in your browser.">
+<style>
+  :root { --ink:#14211b; --muted:#5b6b63; --line:#dfe7e2; --bg:#f7faf8; --brand:#0d3b2a; --accent:#ff6b4a; --ok:#1f7a4d; --warn:#b7791f; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:var(--brand); color:#fff; padding:28px 20px 24px; }
+  .wrap { max-width:920px; margin:0 auto; }
+  h1 { margin:0 0 6px; font-size:28px; letter-spacing:-.01em; }
+  header p { margin:0; color:#cfe3d8; max-width:680px; }
+  header nav { margin-top:14px; display:flex; gap:14px; flex-wrap:wrap; font-size:14px; }
+  header a { color:#fff; }
+  main { padding:22px 20px 48px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:18px; }
+  .note { font-size:14px; color:var(--muted); margin:12px 0 18px; }
+  form { display:grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap:12px; align-items:end; }
+  label { display:block; font-size:13px; color:var(--muted); margin-bottom:4px; }
+  input, select { width:100%; padding:10px 11px; border:1px solid #c9d6cf; border-radius:8px; font:inherit; background:#fff; }
+  .row2 { grid-column:1 / -1; display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
+  .row2 input[type=range] { width:220px; padding:0; accent-color:var(--brand); }
+  button { background:var(--accent); color:#fff; border:0; border-radius:8px; padding:11px 18px; font:600 15px system-ui; cursor:pointer; }
+  button:disabled { background:#e7b3a6; cursor:wait; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+  .chip { background:#eef4f0; border:1px solid var(--line); color:var(--brand); border-radius:999px; padding:5px 11px; font-size:13px; cursor:pointer; }
+  .chip small { color:var(--muted); }
+  #status { font-size:14px; color:var(--muted); margin:16px 0 8px; min-height:21px; }
+  .hit { border:1px solid var(--line); border-left:4px solid var(--ok); border-radius:10px; padding:14px 16px; margin-top:12px; background:#fff; }
+  .hit.mid { border-left-color:var(--warn); }
+  .hit h3 { margin:0; font-size:17px; display:flex; justify-content:space-between; gap:12px; }
+  .score { font-variant-numeric:tabular-nums; }
+  .meta { font-size:13px; color:var(--muted); margin:2px 0 10px; }
+  .bars { display:grid; grid-template-columns: 110px 1fr 44px; gap:4px 10px; font-size:13px; align-items:center; }
+  .bar { height:7px; background:#edf2ef; border-radius:4px; overflow:hidden; }
+  .bar i { display:block; height:100%; background:var(--brand); }
+  ul.reasons { margin:10px 0 0; padding-left:18px; font-size:14px; }
+  .empty { padding:18px; text-align:center; color:var(--muted); border:1px dashed #c9d6cf; border-radius:10px; margin-top:12px; }
+  footer { font-size:13px; color:var(--muted); margin-top:26px; }
+  code { background:#eef4f0; padding:1px 5px; border-radius:4px; font-size:13px; }
+  @media (max-width:720px) { form { grid-template-columns: 1fr 1fr; } form .name { grid-column:1 / -1; } }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Sanctions Screening Agent</h1>
+  <p>Explainable fuzzy name screening for persons and companies. Every hit shows its score components and the reasons behind it.</p>
+  <nav>
+    <a href="https://github.com/tavarestn/sanctions-screening-agent">GitHub</a>
+    <a href="https://pypi.org/project/sanctions-screening-agent/">PyPI</a>
+    <a href="https://github.com/tavarestn/sanctions-screening-agent/blob/main/docs/EVALUATION.md">Evaluation</a>
+    <a href="https://github.com/tavarestn">by Antonio Tavares</a>
+  </nav>
+</div></header>
+<main><div class="wrap">
+  <div class="card">
+    <form id="f" autocomplete="off">
+      <div class="name"><label for="q">Name to screen</label><input id="q" value="Mr Mohamed KARIMOV" required></div>
+      <div><label for="kind">Type</label><select id="kind"><option value="any">Any</option><option value="person">Person</option><option value="entity">Company</option></select></div>
+      <div><label for="by">Birth year</label><input id="by" inputmode="numeric" placeholder="e.g. 1990"></div>
+      <div><label for="cc">Country (ISO-2)</label><input id="cc" maxlength="2" placeholder="e.g. cu"></div>
+      <div class="row2">
+        <span><label for="th">Threshold: <b id="thv">85</b></label><input id="th" type="range" min="60" max="100" step="1" value="85"></span>
+        <button id="go" type="submit" disabled>Loading…</button>
+      </div>
+    </form>
+    <div class="chips" id="chips"></div>
+    <p class="note">This page runs the real Python package in your browser (Pyodide), so nothing you type leaves your device.
+      The watchlist is <b>fictional</b> (550 generated names, IDs start with <code>FIC-</code>).</p>
+  </div>
+  <div id="status">Starting Python in your browser…</div>
+  <div id="out"></div>
+  <footer>Scoring: 50% token-sort, 20% token-set and 30% Jaro-Winkler similarity on normalised names (accents, honorifics,
+    legal suffixes and common transliterations). Birth year and country raise or lower the score and say so.
+    The browser build replaces <code>rapidfuzz</code> with a pure-Python port that is checked against the real library in CI.</footer>
+</div></main>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"></script>
+<script>
+const EXAMPLES = [
+  ["Mr Mohamed KARIMOV", "transliteration + honorific", "any"],
+  ["KARIMOV, Alexander", "surname first", "person"],
+  ["Giovanni Casagrande", "dropped middle name", "person"],
+  ["Eloy Barosso", "typo", "person"],
+  ["Malara Shipping Limited", "legal suffix", "entity"],
+  ["Maria Silva", "near miss", "person"],
+];
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+let py = null;
+
+EXAMPLES.forEach(([q, why, kind]) => {
+  const b = document.createElement("span");
+  b.className = "chip"; b.innerHTML = `${esc(q)} <small>· ${esc(why)}</small>`;
+  b.onclick = () => { $("q").value = q; $("kind").value = kind; $("by").value = ""; $("cc").value = ""; run(); };
+  $("chips").appendChild(b);
+});
+$("th").oninput = () => { $("thv").textContent = $("th").value; };
+
+async function boot() {
+  try {
+    py = await loadPyodide();
+    $("status").textContent = "Loading pandas…";
+    await py.loadPackage("pandas");
+    $("status").textContent = "Loading the screening package…";
+    const bundle = await (await fetch("bundle.json")).json();
+    for (const [path, text] of Object.entries(bundle)) {
+      const dir = "/home/pyodide/" + path.split("/").slice(0, -1).join("/");
+      py.FS.mkdirTree(dir);
+      py.FS.writeFile("/home/pyodide/" + path, text);
+    }
+    await py.runPythonAsync(`
+import sys, json
+sys.path.insert(0, "/home/pyodide")
+from screening.matcher import Watchlist, screen
+WL = Watchlist.from_csv("/home/pyodide/sample_watchlist.csv")
+def run_screen(q, kind, by, cc, th):
+    hits = screen(q, WL, kind=kind, birth_year=by or None, country=cc or None, threshold=float(th), limit=5)
+    return json.dumps([h.to_dict() for h in hits])
+`);
+    $("go").disabled = false; $("go").textContent = "Screen";
+    $("status").textContent = `Ready · ${py.runPython("len(WL)")} entities, ${py.runPython("len(WL.index)")} name variants.`;
+    run();
+  } catch (e) {
+    $("status").textContent = "Could not start Python in this browser: " + e.message;
+  }
+}
+
+function render(hits, q) {
+  if (!hits.length) {
+    $("out").innerHTML = `<div class="empty">No hit at or above the threshold for <b>${esc(q)}</b>. Try lowering it to see near misses.</div>`;
+    return;
+  }
+  $("out").innerHTML = hits.map(h => {
+    const c = h.components;
+    const bar = (lbl, v) => `<span>${lbl}</span><span class="bar"><i style="width:${v.toFixed(0)}%"></i></span><span class="score">${v.toFixed(1)}</span>`;
+    return `<div class="hit ${h.score < 92 ? "mid" : ""}">
+      <h3><span>${esc(h.list_name)}</span><span class="score">${h.score.toFixed(1)}</span></h3>
+      <div class="meta">${esc(h.schema)} · ${esc(h.entity_id)} · matched variant “${esc(h.matched_name)}” · ${esc(h.sanctions)}</div>
+      <div class="bars">${bar("token sort", c.token_sort)}${bar("token set", c.token_set)}${bar("Jaro-Winkler", c.jaro_winkler)}</div>
+      <ul class="reasons">${h.reasons.map(r => `<li>${esc(r)}</li>`).join("")}</ul>
+    </div>`;
+  }).join("");
+}
+
+function run() {
+  if (!py) return;
+  const q = $("q").value.trim(); if (!q) return;
+  const t0 = performance.now();
+  const fn = py.globals.get("run_screen");
+  const hits = JSON.parse(fn(q, $("kind").value, $("by").value.trim(), $("cc").value.trim().toLowerCase(), $("th").value));
+  fn.destroy();
+  $("status").textContent = `${hits.length} hit(s) for “${q}” in ${(performance.now() - t0).toFixed(0)} ms.`;
+  render(hits, q);
+}
+$("f").onsubmit = (e) => { e.preventDefault(); run(); };
+boot();
+</script>
+</body>
+</html>
