@@ -8,3 +8,6 @@ __pycache__/
 data/raw/
 .DS_Store
 data/opensanctions/
+build/
+*.egg-info/
+site/

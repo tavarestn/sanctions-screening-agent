@@ -1,3 +1,0 @@
-[console_scripts]
-screening = screening.cli:main
-screening-mcp = screening.mcp_server:main

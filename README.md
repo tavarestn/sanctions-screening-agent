@@ -6,9 +6,17 @@
 ![mcp](https://img.shields.io/badge/MCP-server-purple)
 ![data](https://img.shields.io/badge/data-OpenSanctions-lightgrey)
 ![license](https://img.shields.io/badge/license-MIT-green)
+[![demo](https://img.shields.io/badge/live%20demo-try%20in%20browser-ff6b4a)](https://tavarestn.github.io/sanctions-screening-agent/)
 
 **Explainable name screening against sanctions lists, measured like a model, and exposed as an MCP tool
 so an AI assistant can screen names on request.**
+
+| | |
+|---|---|
+| **Problem** | Name screening misses real targets on typos, transliterations and word order, or floods analysts with false positives. |
+| **Solution** | Normalisation plus three similarity measures, secondary identifiers and a plain-language reason for every hit. |
+| **Result** | On the real OFAC SDN list (17,736 entities): **98% precision and 90% recall at threshold 85**, 23 ms per query. |
+| **Try it** | **[Live demo in your browser](https://tavarestn.github.io/sanctions-screening-agent/)** (no install) · `pip install sanctions-screening-agent` |
 
 Screening is where compliance meets messy data: accents, transliterations (Mohammed, Muhammad, Mohamed),
 legal suffixes, surname-first formats and typos. A threshold that is too strict misses real targets; one
@@ -28,6 +36,24 @@ that is too loose buries analysts in false positives. This project makes that tr
 - **MCP server**: a `screen_name` tool any MCP client can call
 - **Adverse media triage** (optional LLM): classifies articles you supply and discards any finding that
   is not backed by a verbatim quote
+
+## Results on the real OFAC SDN list
+
+The matcher was benchmarked, without tuning, on the official OFAC SDN list (7,603 persons and 10,133
+companies, 37,764 names and aliases): 2,277 variants of listed persons against 2,276 decoys, half of them
+near misses. Full method in [docs/EVALUATION_OFAC.md](docs/EVALUATION_OFAC.md).
+
+![OFAC threshold curve](docs/ofac_threshold_curve.png)
+
+| Threshold | Precision | Recall | False positive rate |
+|---|---|---|---|
+| 80 | 93% | 96% | 7.1% |
+| **85** | **98%** | **90%** | **1.7%** |
+| 90 | 100% | 82% | 0.0% |
+
+The weak spot is the same as on the sample list, only sharper: a dropped middle name is found 42% of the
+time at 85, against 91-100% for typos, reordering, `SURNAME, First`, honorifics and missing accents.
+Arabic and Spanish names with several given names make this the next rule to build.
 
 ## Results on the sample list
 
